@@ -38,19 +38,16 @@ if current_dir not in sys.path:
     sys.path.insert(0, current_dir)
 
 dateutil_missing = util.find_spec("dateutil") is None
-pyparsing_missing = util.find_spec("pyparsing") is None
 pytz_missing = util.find_spec("pytz") is None
 
-if dateutil_missing or pyparsing_missing or pytz_missing:
+if dateutil_missing or pytz_missing:
     msg = ''
     msg += ' dateutil' if dateutil_missing else ''
-    msg += ' pyparsing' if pyparsing_missing else ''
     msg += ' pytz' if pytz_missing else ''
     raise Exception("THIS EXTENSION NEEDS THE FOLLOWING PYTHON 3 LIBRARIES INSTALLED:" + msg)
 
 import dateutil.parser
 import pytz
-import pyparsing
 import six
 
 from datacode import Datacode
@@ -241,7 +238,7 @@ class FinancialsImpl(unohelper.Base, Financials):
                 version = e.attrib['value']
 
         s = ('ctx={}\nid(self)={}\nversion={}\nfile={}\ncwd={}\nhome={}\nuname={}\npid={}\nsys.executable={}\nsys.version={}\nsys.path={}\n' +
-             'locale={}\ndefaultlocale={}\ndateutil={}\npytz={}\npyparsing={}\nsix={}\nrequests={}').format(
+             'locale={}\ndefaultlocale={}\ndateutil={}\npytz={}\nsix={}\nrequests={}').format(
             self.ctx,
             id(self),
             version,
@@ -257,7 +254,6 @@ class FinancialsImpl(unohelper.Base, Financials):
             locale.getdefaultlocale(),
             dateutil.__version__,
             pytz.__version__,
-            pyparsing.__version__,
             six.__version__,
             self.ft.version()
         )
