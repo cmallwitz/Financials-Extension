@@ -29,17 +29,15 @@ Note: For a normal Python script just installing curl_cffi is enough to bypass Y
 Because LibreOffice on Linux is loading the stock curl library long before executing the extension 
 code directly, a second step are required. 
 
-The second bit requires a download of [curl-impersonate](https://github.com/lwthiker/curl-impersonate/releases) e.g.
-(currently) libcurl-impersonate-v0.6.1.x86_64-linux-gnu.tar.gz - unpack it somewhere 
+The second bit requires a download of [curl-impersonate](https://github.com/lexiforest/curl-impersonate/releases) e.g.
+libcurl-impersonate-v1.0.3.x86_64-linux-gnu.tar.gz - unpack it somewhere 
 
-Then I used the below (adjust your location of libcurl-impersonate-chrome.so) to run LibreOffice Calc 
-directly from command line - alternatively you could define/export LD_PRELOAD and CURL_IMPERSONATE 
+Then I used the below (adjust your location of libcurl-impersonate.so) to run LibreOffice Calc 
+directly from command line - alternatively you could define/export LD_PRELOAD 
 e.g. in /etc/environment or ~/.bashrc - but make sure the variables are really set when you run LibreOffice. 
-Note: the setting chrome101 is just that - a setting on what browser to "impersonate". You don't 
-need to use or install Chrome for this.
 
 ```
-LD_PRELOAD=/tmp/curl-impersonate/libcurl-impersonate-chrome.so CURL_IMPERSONATE=chrome101 /usr/lib/libreoffice/program/soffice.bin --calc
+LD_PRELOAD=/tmp/curl-impersonate/libcurl-impersonate.so /usr/lib/libreoffice/program/soffice.bin --calc
 ```
 
 In LibreOffice Calc this I can see something like the below in the output 
@@ -48,11 +46,12 @@ for Yahoo again.
 
 ```
 ...
-requests=curl_cffi_0.10.0
-LD_PRELOAD=/tmp/curl-impersonate/libcurl-impersonate-chrome.so
-CURL_IMPERSONATE=chrome101
-curl_version="libcurl/8.1.1 BoringSSL zlib/1.2.11 brotli/1.0.9 nghttp2/1.56.0"
+requests=curl_cffi_0.11.1
+LD_PRELOAD=/tmp/curl-impersonate/libcurl-impersonate.so
+curl_version="libcurl/8.13.0-IMPERSONATE BoringSSL zlib/1.3 brotli/1.1.0 zstd/1.5.6 nghttp2/1.63.0 ngtcp2/1.11.0 nghttp3/1.9.0"
 ```
+
+You could add an environment variable CURL_IMPERSONATE to control the specific chrome version used for impersonation. 
 
 ### Windows
  
@@ -64,8 +63,7 @@ curl_version="libcurl/8.1.1 BoringSSL zlib/1.2.11 brotli/1.0.9 nghttp2/1.56.0"
 
     ```"c:\Program Files\LibreOffice\program\python.exe" -m pip install curl_cffi --upgrade```
 
-- Add a new user environment variable CURL_IMPERSONATE, setting it to value chrome101, the Linux 
-LD_PRELOAD is not needed for the LibreOffice 7.1 I tested this with.  
+- The Linux LD_PRELOAD is not needed for the LibreOffice 7.1 I tested this with.  
 
 ## Usage of extension:
 
@@ -186,7 +184,7 @@ cd ~/tech/Financials-Extension/
 
 \# Assuming curl-cffi is installed, LD_PRELOAD is not required here 
 
-CURL_IMPERSONATE=chrome101 python3 -m unittest discover src
+python3 -m unittest discover src
 
 \# This builds file **Financials-Extension.oxt**
 

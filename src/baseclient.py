@@ -26,12 +26,14 @@ requests_present = not util.find_spec("requests") is None
 
 if curl_cffi_present:
     logger.debug("Importing curl_cffi...")
-    from curl_cffi import requests, __version__ as requests_version, __name__ as requests_name
+    from curl_cffi import requests, __version__ as requests_version, __name__ as requests_name, __curl_version__
+    logger.info("Imported %s_%s __curl_version__=%s", requests_name, requests_version, __curl_version__)
 elif requests_present:
     logger.debug("Importing requests...")
     import requests
     requests_version = requests.__version__
     requests_name = requests.__name__
+    __curl_version__ = None
 else:
     raise Exception("Neither curl_cffi nor requests found.")
 
@@ -64,15 +66,26 @@ class BaseClient:
         os.makedirs(self.basedir, exist_ok=True)
 
         user_agents = [
-            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0',
-            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:134.0) Gecko/20100101 Firefox/134.0',
-            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:135.0) Gecko/20100101 Firefox/135.0',
-            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0',
-            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:137.0) Gecko/20100101 Firefox/137.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:156.0) Gecko/20100101 Firefox/156.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:158.0) Gecko/20100101 Firefox/158.0',
+            'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0',
         ]
 
         if curl_cffi_present:
-            self.session = requests.Session()
+            # chrome116 is a Chrome version even supported by older curl-impersonate library versions like 0.6+
+            _impersonate_value = os.environ.get('CURL_IMPERSONATE', '').strip() or 'chrome116'
+            # older versions of curl-impersonate did not have "impersonate" in version but all report "BoringSSL"
+            if "impersonate" in __curl_version__.lower() or "boringssl" in __curl_version__.lower():
+                self.session = requests.Session(impersonate=_impersonate_value)
+            else:
+                self.session = requests.Session()
             if logger.isEnabledFor(logging.DEBUG) and self.session.curl:
                 self.session.curl.debug()
         else:
@@ -317,9 +330,6 @@ class BaseClient:
 
     def version(self):
         return requests_name + "_" + requests_version
-
-    def curl(self):
-        return curl_version
 
     def close(self):
         self.session.close()
